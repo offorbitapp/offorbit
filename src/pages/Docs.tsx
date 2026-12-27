@@ -1,3 +1,4 @@
+import { TOKEN_BUY, TokenBar } from '../ui/Token.tsx'
 import { Link } from 'wouter'
 import { ADDR } from '../chain/addresses.ts'
 import { CREWS, passPrice } from '../chain/crews.ts'
@@ -86,8 +87,9 @@ export default function Docs() {
         </tbody></table>
 
         <h2 id="token">$OFFORBIT</h2>
-        <p>The $OFFORBIT token has not launched. It will launch on <a href="https://ponsfamily.com" target="_blank" rel="noreferrer">ponsfamily.com</a>, separately from this app and its Launch page.</p>
-        <p>It has no contract address yet. Until one is posted by <a href="https://x.com/offorbitapp" target="_blank" rel="noreferrer">@offorbitapp</a> and listed here, any token using the name is not ours. You do not need the token to use anything on this site.</p>
+        <p>$OFFORBIT launched on <a href={TOKEN_BUY} target="_blank" rel="noreferrer">ponsfamily.com</a> on 27 December 2026. This is its only contract address:</p>
+        <TokenBar />
+        <p>Any other address using the name is not ours. The token is separate from the two app contracts above, and you do not need it to use anything on this site. Like any coin, it can go to zero.</p>
         <p><Link href="/terminal" className="btn btn-main">Open the terminal</Link></p>
       </article>
     </div>

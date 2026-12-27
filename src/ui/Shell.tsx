@@ -1,3 +1,4 @@
+import { TokenBar } from './Token.tsx'
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
@@ -112,6 +113,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <a className="btn btn-glass btn-small" href="https://x.com/offorbitapp" target="_blank" rel="noreferrer"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.7 3h3.2l-7 8 8.2 10h-6.4l-5-6.2L4.900 21H1.700l7.500-8.600L1.300 3h6.600l4.500 5.700zm-1.100 16.100h1.800L7 4.800H5.100z" /></svg>@offorbitapp</a>
               <a className="btn btn-glass btn-small" href="https://github.com/offorbitapp" target="_blank" rel="noreferrer"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.500a10.500 10.500 0 0 0-3.300 20.500c.5.100.7-.2.7-.5v-1.900c-2.900.6-3.500-1.300-3.500-1.300-.5-1.200-1.200-1.600-1.200-1.600-1-.6.1-.6.1-.6 1 .1 1.600 1.100 1.600 1.100.9 1.600 2.500 1.100 3.100.9.1-.7.4-1.100.7-1.400-2.300-.3-4.800-1.200-4.800-5.200 0-1.100.4-2.100 1.100-2.800-.1-.3-.5-1.300.1-2.800 0 0 .9-.3 2.900 1.100a10 10 0 0 1 5.200 0c2-1.400 2.900-1.100 2.900-1.100.6 1.500.2 2.500.1 2.800.7.7 1.100 1.700 1.100 2.800 0 4-2.500 4.900-4.800 5.200.4.300.7 1 .7 1.900v2.900c0 .3.2.6.7.5A10.500 10.500 0 0 0 12 1.500z" /></svg>GitHub</a>
             </div>
+            {!home && <TokenBar />}
             <p className="legal">© 2026 Orbitum Adventic Lab LLC</p>
           </div>
           <nav className="foot-nav" aria-label="Footer">{NAV.map(([href, name]) => <Link key={href} href={href}>{name}</Link>)}</nav>

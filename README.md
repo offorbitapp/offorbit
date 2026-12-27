@@ -8,7 +8,7 @@ Liquidity ladders, crews and coin launches on Robinhood Chain (chain id 4663).
 
 OFFORBIT takes one deposit and spreads it over up to 40 neighbouring Uniswap price steps, in one transaction. Around that sit a trading terminal, on-chain crews that rank by the liquidity their members have working, and a launchpad that can lock a coin's pool for good.
 
-> **$OFFORBIT has not launched.** It has no contract address. The contracts listed below run the app, and none of them is the token.
+> **$OFFORBIT** is at `0x91c43b8AD613B530F5694E320DEC5670512b822f` on Robinhood Chain. [Buy it on Pons](https://ponsfamily.com/launchpad/0x91c43b8ad613b530f5694e320dec5670512b822f). Any other address using the name is not ours. The contracts listed below run the app, and none of them is the token.
 
 ## What you can do with it
 

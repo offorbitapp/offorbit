@@ -7,6 +7,7 @@ import { useBlock, useEthUsd, useMarkets, useRanked } from '../ui/data.ts'
 import { amount, count, price, usd } from '../ui/format.ts'
 import { Horizon } from '../ui/Horizon.tsx'
 import { useSky, type Sky } from '../ui/sky.ts'
+import { TokenBar } from '../ui/Token.tsx'
 
 export default function Landing() {
   const block = useBlock().data
@@ -24,6 +25,7 @@ export default function Landing() {
           <h1><span className="line"><span>Put liquidity</span></span> <span className="line"><span>in orbit.</span></span></h1>
           <p>Spread one deposit across many Uniswap price steps on Robinhood Chain, then rank with a crew by what you have working.</p>
           <div className="hero-act"><Link href="/terminal" className="btn btn-main">Open the terminal</Link><Link href="/dashboard" className="btn btn-glass">See the dashboard</Link></div>
+          <TokenBar />
         </div>
         {sky && <SkyNote sky={sky} beam={beam} />}
       </section>
