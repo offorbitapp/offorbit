@@ -1,0 +1,28 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "offorbit-fork",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "OFFORBIT_FORK=1",
+        "FORK_RPC=http://127.0.0.1:8546",
+        "pnpm",
+        "dev"
+      ],
+      "port": 5188
+    },
+    {
+      "name": "offorbit-live",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "RPC_URLS=https://4663.rpc.thirdweb.com,https://robinhood.drpc.org",
+        "pnpm",
+        "dev",
+        "--port",
+        "5189"
+      ],
+      "port": 5189
+    }
+  ]
+}

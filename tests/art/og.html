@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8" />
+<style>
+  html, body { margin: 0; background: #100607; }
+  #a { position: relative; width: 1200px; height: 630px; overflow: hidden; }
+  #a canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  h1 { position: absolute; left: 64px; top: 128px; margin: 0; font: 540 124px/.98 'Host Grotesk Variable'; letter-spacing: -.045em; color: #f6ecf5; }
+  p { position: absolute; left: 68px; top: 400px; margin: 0; width: 520px; font: 400 27px/1.4 'Host Grotesk Variable'; color: #fbeff6; }
+  b { position: absolute; left: 68px; top: 52px; font: 640 32px 'Host Grotesk Variable'; letter-spacing: -.03em; color: #f6ecf5; display: flex; gap: 14px; align-items: center; }
+  b img { width: 38px; }
+</style>
+<div id="a"><b><img src="/favicon.svg" />OFFORBIT</b><h1>Put liquidity<br />in orbit.</h1><p>Uniswap ladders, crews and launches on Robinhood Chain</p></div>
+<script type="module">
+  import '@fontsource-variable/host-grotesk'
+  import { heroView, mountHorizon } from '/src/gl/horizon.ts'
+  const c = document.createElement('canvas')
+  document.getElementById('a').prepend(c)
+  mountHorizon(c, heroView, false)
+</script>

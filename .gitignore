@@ -1,0 +1,15 @@
+node_modules
+dist
+.vercel
+.env
+.env.local
+.env.deployer
+*.local
+.DS_Store
+src/chain/deployments.fork.json
+contracts/out
+contracts/cache
+contracts/broadcast
+*.pass
+keystore*
+posts
