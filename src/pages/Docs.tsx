@@ -7,7 +7,9 @@ import { DEFAULT_SLIPPAGE, MAX_STEPS, SHAPES } from '../chain/ladder.ts'
 import { Addr } from '../ui/bits.tsx'
 import { amount } from '../ui/format.ts'
 
-const TOC = [['ladders', 'Ladders'], ['swaps', 'Swaps'], ['terminal', 'Terminal'], ['markets', 'Market list'], ['crews', 'Crews'], ['launch', 'Launch'], ['stats', 'Statistics'], ['risks', 'Risks'], ['contracts', 'Contracts'], ['token', '$OFFORBIT']]
+/** The same switch as in LadderPanel: no section about something the build does not have. */
+const PLANNER = import.meta.env.VITE_PLANNER === '1'
+const TOC = [['ladders', 'Ladders'], ...(PLANNER ? [['planner', 'Ladder drafts']] : []), ['swaps', 'Swaps'], ['terminal', 'Terminal'], ['markets', 'Market list'], ['crews', 'Crews'], ['launch', 'Launch'], ['stats', 'Statistics'], ['risks', 'Risks'], ['contracts', 'Contracts'], ['token', '$OFFORBIT']]
 
 export default function Docs() {
   return (
@@ -24,6 +26,14 @@ export default function Docs() {
         <p>Core and Rim give the heaviest step ten times the weight of the lightest, measured by distance from the current price.</p>
         <p>The whole ladder is one transaction to Uniswap’s own position manager, and every NFT goes to your wallet. You can manage them on any Uniswap interface, with or without this site. If the pool price moves past your limit before the transaction lands, all of it reverts. The default limit is {DEFAULT_SLIPPAGE[3] / 100}% on v3 and {DEFAULT_SLIPPAGE[4] / 100}% on v4. On v4 a wider limit also leaves more of your deposit unused, because v4 asks for the most each step could need.</p>
         <p>Token approvals are for the amount you are depositing, not unlimited.</p>
+
+        {PLANNER && <>
+          <h2 id="planner">Ladder drafts</h2>
+          <p>In the ladder panel you can write what you expect the price to do and have a model set the range, the steps and the shape. It is a draft and it can be wrong. It sets nothing else, you can change all of it, and nothing goes into a pool until you open the ladder yourself.</p>
+          <p>Each request costs at most $0.01 in USDG, paid from your wallet to <a href="https://offrouter.org" target="_blank" rel="noreferrer">OffRouter</a>, which runs the model. You sign one transfer that can be used once and runs out after about a minute. If the connection drops, this site sends that same transfer again and does not ask for a second one. OffRouter says it returns the unused part to your wallet, in batches.</p>
+          <p>OffRouter receives your sentence, the pair and its current price. It also sees which wallet paid and your IP address. The model runs in a sealed enclave. OffRouter’s gateway sees the text in memory while passing it on, and says it does not store it. The text is not encrypted end to end. It goes from your browser straight to OffRouter, not through OFFORBIT’s server.</p>
+          <p>The receipt link opens OffRouter’s signed record of the call, which holds hashes and no text. When its format allows, this site checks that the receipt names the same request it sent. It does not check the signature or the enclave.</p>
+        </>}
 
         <h2 id="swaps">Swaps</h2>
         <p>A swap goes through the one pool you are viewing, using Uniswap’s router. The quote comes from Uniswap’s quoter contract at the current block. “Against pool price” is the gap between your average price and the pool’s price, with the pool fee included. OFFORBIT does not search other pools for a better price.</p>

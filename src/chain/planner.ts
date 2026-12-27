@@ -1,6 +1,7 @@
 import { MAX_STEPS, SHAPES, snapRange, type PoolState, type Shape } from './ladder.ts'
+import { readProof, type Proof } from './receipt.ts'
 
-// Draft: a sentence in, a ladder plan out, through a sealed model on OffRouter. Not wired into the app yet.
+// A sentence in, a ladder plan out, through a sealed model on OffRouter. Only in builds with VITE_PLANNER=1.
 
 /** All the model may decide. No wallet, no amount, no calldata. */
 export type Plan = {
@@ -69,4 +70,22 @@ export async function askPlan(pay: typeof fetch, view: string, pair: string, pri
   if (!res.ok) throw new Error(`OffRouter answered ${res.status}`)
   const answer = await res.json()
   return readPlan(answer?.choices?.[0]?.message?.content ?? '')
+}
+
+export type Answer = { plan: Plan | null; proof: Proof }
+
+/** The plan together with what the call cost. An answer that cannot be read was still paid for, so it keeps its receipt. */
+export async function askPaidPlan(pay: typeof fetch, view: string, pair: string, price: number): Promise<Answer> {
+  const kept: { proof?: Proof } = {}
+  const watched = (async (url: string, init: RequestInit) => {
+    const res = await pay(url, init)
+    if (res.ok) kept.proof = readProof(res.headers, String(init.body))
+    return res
+  }) as typeof fetch
+  try {
+    return { plan: await askPlan(watched, view, pair, price), proof: kept.proof! }
+  } catch (e) {
+    if (kept.proof) return { plan: null, proof: kept.proof }
+    throw e
+  }
 }

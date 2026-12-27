@@ -3,17 +3,21 @@ import { useLocation } from 'wouter'
 import { ADDR, isEth, isNative } from '../chain/addresses.ts'
 import { DEFAULT_SLIPPAGE, MAX_STEPS, SHAPES, buildLadder, encodeV3Ladder, encodeV4Ladder, fitV4, matchAmount, snapRange, v4LadderCaps, type Shape } from '../chain/ladder.ts'
 import { priceAtTick, tickAtPrice } from '../chain/math.ts'
+import { planRange, type Plan } from '../chain/planner.ts'
 import { baseOf, loadPool, quoteOf, type Pool } from '../chain/pools.ts'
 import { Choice, Field, NumInput, Row, WalletBtn } from './bits.tsx'
 import { client, useBalance, useDepth } from './data.ts'
 import { amount, parse, plain } from './format.ts'
 import { LadderChart } from './LadderChart.tsx'
+import { Planner } from './Planner.tsx'
 import { useApproval, useTx } from './tx.tsx'
 import { useWallet } from './wallet.tsx'
 
 const WIDTHS = [2, 5, 10, 25, 50]
 /** ETH kept back when you press Max, so the wallet can still pay for gas. */
 const GAS_ROOM = 200_000_000_000_000n
+/** Off by default: the paid call behind it has not been proven with a real payment yet. */
+const PLANNER = import.meta.env.VITE_PLANNER === '1'
 
 export function LadderPanel({ pool }: { pool: Pool }) {
   const { address } = useWallet()
@@ -64,6 +68,14 @@ export function LadderPanel({ pool }: { pool: Pool }) {
     const t = Math.round(tickAtPrice(pool.flipped ? 1 / v : v, pool.token0.decimals, pool.token1.decimals))
     const other = (which === 'min') !== pool.flipped ? upper : lower
     if (Math.abs(t - other) >= 1) setRange(snapRange(t, other, s))
+  }
+
+  /** Moves the same three controls a person would, and nothing else. */
+  const applyPlan = (plan: Plan) => {
+    setDraft(null)
+    setRange(planRange(plan, pool, pool.flipped))
+    setSteps(plan.steps)
+    setShape(plan.shape)
   }
 
   const type = (which: 0 | 1, text: string) => {
@@ -135,6 +147,7 @@ export function LadderPanel({ pool }: { pool: Pool }) {
           </div>
         </div>
         <div className="stack">
+          {PLANNER && <Planner pool={pool} disabled={busy || !!step} onPlan={applyPlan} />}
           <div className="two">
             <Field label={`Lowest ${base.symbol} price`}><NumInput value={draft?.which === 'min' ? draft.text : plainPrice(minP)} onChange={(e) => setDraft({ which: 'min', text: e.target.value })} onBlur={(e) => draft && setPrice('min', e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} /></Field>
             <Field label="Highest"><NumInput value={draft?.which === 'max' ? draft.text : plainPrice(maxP)} onChange={(e) => setDraft({ which: 'max', text: e.target.value })} onBlur={(e) => draft && setPrice('max', e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} /></Field>

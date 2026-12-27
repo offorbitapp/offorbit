@@ -111,6 +111,7 @@ pnpm build        # type-check and build
 | --- | --- |
 | `RPC_URLS` | Optional. Comma-separated upstream nodes for `/api/rpc`, tried in order. |
 | `VITE_SITE_URL` | Public URL, used in share tags. |
+| `VITE_PLANNER` | Set to `1` to build the ladder drafts, which pay OffRouter up to $0.01 a call. Off by default: not yet proven with a real payment. |
 
 ### Contract tests
 
