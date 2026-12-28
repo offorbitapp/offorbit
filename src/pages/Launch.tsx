@@ -18,11 +18,13 @@ import { NotYet } from './Crews.tsx'
 const size = (s: string) => new TextEncoder().encode(s).length
 
 export default function Launch() {
-  const [tab, setTab] = useState<'new' | 'board'>('new')
+  // offorbit.app/launch#coins opens the coins straight away, so a post can link to them.
+  const [tab, setTab] = useState<'new' | 'board'>(() => location.hash === '#coins' ? 'board' : 'new')
+  const show = (next: 'new' | 'board') => { setTab(next); history.replaceState(history.state, '', next === 'board' ? '#coins' : location.pathname) }
   return (
     <div className="wrap">
       <div className="page-head"><h1>Launch</h1><p>One transaction makes a fixed-supply coin and opens its Uniswap v3 pool, paired with ETH, USDG or any token here.</p></div>
-      {!PAD ? <NotYet what="Launch" /> : <><div className="bar"><Choice label="View" value={tab} onChange={setTab} options={[{ id: 'new', label: 'Launch a coin' }, { id: 'board', label: 'Launched coins' }]} /></div>{tab === 'new' ? <Form /> : <Board />}</>}
+      {!PAD ? <NotYet what="Launch" /> : <><div className="bar"><Choice label="View" value={tab} onChange={show} options={[{ id: 'new', label: 'Launch a coin' }, { id: 'board', label: 'Launched coins' }]} /></div>{tab === 'new' ? <Form /> : <Board />}</>}
     </div>
   )
 }
