@@ -9,6 +9,7 @@ const ACCOUNT = '0x17ec64d67473eaf8d250e82499312b7eec9bfa3b' // owns the Pons la
 const LAUNCHED = '0x842c5bda411a0e2bd89d5c6ff6127908991b5ace838b8ffea29341800846f331' // TokenLaunchedInstant
 const FIRST = 147_476_000 // just before our first launch
 const STEP = 900_000
+const NARROW = 90_000 // the node allows 100,000 blocks when a query names several coins
 const WIDE = process.env.RPC_URLS ? RPCS : ['https://rpc.mainnet.chain.robinhood.com']
 const CACHE = 'public, s-maxage=15, stale-while-revalidate=300'
 const pad = (a: string) => `0x${a.toLowerCase().replace(/^0x/, '').padStart(64, '0')}`
@@ -34,14 +35,15 @@ const keep = (all: Log[]) => {
   }
 }
 
-async function listed(): Promise<string[]> {
-  const out: string[] = []
+type Listed = { token: string; block: number }
+async function listed(): Promise<Listed[]> {
+  const out: Listed[] = []
   let cursor = ''
   for (let page = 0; page < 5; page++) {
     const res = await fetch(`https://launchapi.ponsfamily.com/v1/wallets/${ACCOUNT}/launches?limit=100${cursor && `&cursor=${encodeURIComponent(cursor)}`}`, { headers: { accept: 'application/json', 'user-agent': 'offorbit' }, signal: AbortSignal.timeout(6000) })
     if (!res.ok) throw new Error(`Pons answered ${res.status}`)
-    const body = (await res.json()) as { launches?: { token?: string }[]; next_cursor?: string | null }
-    out.push(...(body.launches ?? []).map((l) => String(l.token ?? '').toLowerCase()).filter((t) => /^0x[0-9a-f]{40}$/.test(t)))
+    const body = (await res.json()) as { launches?: { token?: string; block?: number }[]; next_cursor?: string | null }
+    out.push(...(body.launches ?? []).map((l) => ({ token: String(l.token ?? '').toLowerCase(), block: Number(l.block) })).filter((l) => /^0x[0-9a-f]{40}$/.test(l.token) && Number.isSafeInteger(l.block)))
     if (!body.next_cursor) break
     cursor = body.next_cursor
   }
@@ -57,9 +59,15 @@ export async function GET(): Promise<Response> {
       keep(await logs([LAUNCHED, null, pad(SENDER)], next, to))
       next = to + 1
     }
-    const more = (await listed().catch((e) => { trouble.push(String(e?.message ?? e)); return [] })).filter((t) => !found.has(t))
-    // Pons's list has no position number, so the launch event is looked up by coin.
-    for (let from = FIRST; more.length && from <= head; from += STEP) keep(await logs([LAUNCHED, more.map(pad)], from, Math.min(head, from + STEP - 1)))
+    const more = (await listed().catch((e) => { trouble.push(String(e?.message ?? e)); return [] })).filter((l) => !found.has(l.token) && l.block >= FIRST && l.block <= head).sort((a, b) => a.block - b.block)
+    // Pons's list has no position number, so the launch event is looked up by coin, in the blocks the list names.
+    while (more.length) {
+      const near = more.filter((l) => l.block < more[0].block + NARROW)
+      more.splice(0, near.length)
+      keep(await logs([LAUNCHED, near.map((l) => pad(l.token))], near[0].block, near.at(-1)!.block))
+      const lost = near.filter((l) => !found.has(l.token)).length
+      if (lost) trouble.push(`${lost} listed coins have no launch event in their block`)
+    }
   } catch (e) {
     trouble.push(e instanceof Error ? e.message : String(e))
     if (!found.size) return json({ error: 'The launch list could not be read from the chain just now.' }, 'no-store', 502)
